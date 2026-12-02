@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Gizi Lengkap</title>
+<style>
+:root{--g:#2e7d32;--gl:#e8f5e9;--bg:#f4f7f4;--tx:#1f2d1f;--bd:#cfdccf;--wr:#b26a00;--wb:#fff4e0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+header{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:6px 0 0;opacity:.95;font-size:.95rem}
+.wrap{max-width:980px;margin:0 auto;padding:12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.tab{border:1px solid var(--bd);background:#fff;color:var(--tx);padding:8px 12px;border-radius:20px;cursor:pointer;font-size:.88rem}
+.tab:hover{background:var(--gl)}
+.tab.active{background:var(--g);color:#fff;border-color:var(--g)}
+.panel{display:none;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.panel.active{display:block}
+h2{margin:0 0 4px;color:var(--g);font-size:1.25rem}
+h3{margin:18px 0 6px;font-size:1.02rem;color:var(--g)}
+.desc{margin:0 0 14px;font-size:.9rem;color:#4b5d4b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;font-size:.82rem;font-weight:600;margin-bottom:3px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:.95rem;background:#fff}
+input:focus,select:focus{outline:2px solid #81c784;border-color:#81c784}
+button.go{margin-top:14px;background:var(--g);color:#fff;border:0;padding:10px 20px;border-radius:8px;font-size:.95rem;cursor:pointer}
+button.go:hover{background:#1b5e20}
+button.sec{background:#fff;color:var(--g);border:1px solid var(--g);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.85rem;margin:6px 6px 0 0}
+.res{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--gl);border-left:5px solid var(--g);display:none}
+.res.show{display:block}
+.res.warn{background:var(--wb);border-left-color:var(--wr)}
+.kv{width:100%;border-collapse:collapse}
+.kv td{padding:5px 4px;border-bottom:1px dashed #c8d8c8;font-size:.93rem}
+.kv td:last-child{text-align:right}
+.note{font-size:.8rem;color:#5d6e5d;margin-top:8px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--g);color:#fff;font-size:.85rem;font-weight:600}
+table.data{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+table.data th,table.data td{border:1px solid var(--bd);padding:4px;text-align:center}
+table.data th{background:var(--gl)}
+table.data input{padding:4px 6px;font-size:.85rem}
+.scroll{overflow-x:auto}
+footer{text-align:center;font-size:.78rem;color:#667;padding:18px 10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🥗 Kalkulator Gizi Lengkap</h1>
+  <p>Semua perhitungan ilmu gizi dalam satu halaman</p>
+</header>
+
+<div class="wrap">
+<nav id="nav">
+  <button class="tab active" data-p="imt">IMT</button>
+  <button class="tab" data-p="bbi">Berat Badan Ideal</button>
+  <button class="tab" data-p="energi">BMR &amp; Kebutuhan Energi</button>
+  <button class="tab" data-p="makro">Makronutrien &amp; Waktu Makan</button>
+  <button class="tab" data-p="menu">Hitung Menu</button>
+  <button class="tab" data-p="cairan">Kebutuhan Cairan</button>
+  <button class="tab" data-p="lemak">Lemak Tubuh &amp; WHR</button>
+  <button class="tab" data-p="lila">LILA &amp; Lansia</button>
+  <button class="tab" data-p="zscore">Z-Score Anak</button>
+  <button class="tab" data-p="hamil">Ibu Hamil</button>
+  <button class="tab" data-p="konv">Konversi Energi</button>
+</nav>
+
+<!-- IMT -->
+<section class="panel active" id="imt">
+  <h2>Indeks Massa Tubuh (IMT)</h2>
+  <p class="desc">IMT = Berat badan (kg) ÷ [Tinggi badan (m)]². Untuk dewasa ≥ 18 tahun.</p>
+  <div class="grid">
+    <div><label>Berat badan (kg)</label><input id="imt_bb" type="number" step="0.1"></div>
+    <div><label>Tinggi badan (cm)</label><input id="imt_tb" type="number" step="0.1"></div>
+  </div>
+  <button class="go" onclick="hitungIMT()">Hitung IMT</button>
+  <div class="res" id="imt_res"></div>
+</section>
+
+<!-- BBI -->
+<section class="panel" id="bbi">
+  <h2>Berat Badan Ideal (BBI)</h2>
+  <p class="desc">Rumus Broca (modifikasi): BBI = (TB − 100) − 10%. Bila pria &lt; 160 cm atau wanita &lt; 150 cm: BBI = TB − 100.</p>
+  <div class="grid">
+    <div><label>Jenis kelamin</label><select id="bbi_jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+    <div><label>Tinggi badan (cm)</label><input id="bbi_tb" type="number" step="0.1"></div>
+    <div><label>Berat badan saat ini (kg) – opsional</label><input id="bbi_bb" type="number" step="0.1"></div>
+  </div>
+  <button class="go" onclick="hitungBBI()">Hitung BBI</button>
+  <div class="res" id="bbi_res"></div>
+</section>
+
+<!-- ENERGI -->
+<section class="panel" id="energi">
+  <h2>BMR &amp; Kebutuhan Energi Total</h2>
+  <p class="desc">BMR dengan rumus Mifflin-St Jeor dan Harris-Benedict. Kebutuhan energi = BMR × faktor aktivitas × faktor stres (± target BB).</p>
+  <div class="grid">
+    <div><label>Jenis kelamin</label><select id="en_jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+    <div><label>Usia (tahun)</label><input id="en_u" type="number"></div>
+    <div><label>Berat badan (kg)</label><input id="en_bb" type="number" step="0.1"></div>
+    <div><label>Tinggi badan (cm)</label><input id="en_tb" type="number" step="0.1"></div>
+    <div><label>Faktor aktivitas</label>
+      <select id="en_af">
+        <option value="1.2">1,2 – Sangat ringan / bed rest</option>
+        <option value="1.375" selected>1,375 – Ringan</option>
+        <option value="1.55">1,55 – Sedang</option>
+        <option value="1.725">1,725 – Berat</option>
+        <option value="1.9">1,9 – Sangat berat</option>
+      </select></div>
+    <div><label>Faktor stres / kondisi klinis</label>
+      <select id="en_sf">
+        <option value="1" selected>1,0 – Sehat</option>
+        <option value="1.2">1,2 – Sakit ringan / operasi kecil</option>
+        <option value="1.3">1,3 – Infeksi / trauma sedang</option>
+        <option value="1.5">1,5 – Sepsis berat / luka bakar sedang</option>
+        <option value="1.8">1,8 – Luka bakar berat</option>
+      </select></div>
+    <div><label>Tujuan berat badan</label>
+      <select id="en_goal">
+        <option value="-500">Turun (−500 kkal)</option>
+        <option value="-250">Turun pelan (−250 kkal)</option>
+        <option value="0" selected>Pertahankan</option>
+        <option value="250">Naik pelan (+250 kkal)</option>
+        <option value="500">Naik (+500 kkal)</option>
+      </select></div>
+  </div>
+  <button class="go" onclick="hitungEnergi()">Hitung Kebutuhan Energi</button>
+  <div class="res" id="en_res"></div>
+</section>
+
+<!-- MAKRO -->
+<section class="panel" id="makro">
+  <h2>Makronutrien &amp; Distribusi Waktu Makan</h2>
+  <p class="desc">Konversi: karbohidrat 4 kkal/g, protein 4 kkal/g, lemak 9 kkal/g.</p>
+  <div class="grid">
+    <div><label>Kebutuhan energi (kkal)</label><input id="mk_e" type="number"></div>
+    <div><label>% Karbohidrat</label><input id="mk_k" type="number" value="60"></div>
+    <div><label>% Protein</label><input id="mk_p" type="number" value="15"></div>
+    <div><label>% Lemak</label><input id="mk_l" type="number" value="25"></div>
+  </div>
+  <button class="sec" onclick="setMk(60,15,25)">Seimbang 60/15/25</button>
+  <button class="sec" onclick="setMk(50,20,30)">Tinggi protein 50/20/30</button>
+  <button class="sec" onclick="setMk(55,15,30)">Diet jantung 55/15/30</button>
+  <br>
+  <button class="go" onclick="hitungMakro()">Hitung Makronutrien</button>
+  <div class="res" id="mk_res"></div>
+
+  <h3>Pembagian Energi per Waktu Makan</h3>
+  <div class="grid">
+    <div><label>Sarapan (%)</label><input id="wm_1" type="number" value="20"></div>
+    <div><label>Selingan pagi (%)</label><input id="wm_2" type="number" value="10"></div>
+    <div><label>Makan siang (%)</label><input id="wm_3" type="number" value="30"></div>
+    <div><label>Selingan sore (%)</label><input id="wm_4" type="number" value="10"></div>
+    <div><label>Makan malam (%)</label><input id="wm_5" type="number" value="25"></div>
+    <div><label>Selingan malam (%)</label><input id="wm_6" type="number" value="5"></div>
+  </div>
+  <button class="go" onclick="hitungWM()">Hitung Pembagian</button>
+  <div class="res" id="wm_res"></div>
+</section>
+
+<!-- MENU -->
+<section class="panel" id="menu">
+  <h2>Hitung Zat Gizi Menu / Makanan</h2>
+  <p class="desc">Isi kandungan gizi per 100 g bahan (lihat TKPI / label kemasan) dan berat porsi. Nilai contoh hanya perkiraan, silakan sesuaikan.</p>
+  <div class="grid">
+    <div><label>Tambah dari contoh bahan</label>
+      <select id="mn_preset" onchange="addPreset()">
+        <option value="">— pilih bahan —</option>
+      </select></div>
+    <div><label>Target energi (kkal) – opsional</label><input id="mn_target" type="number" oninput="hitungMenu()"></div>
+  </div>
+  <button class="sec" onclick="addRow()">+ Tambah baris kosong</button>
+  <div class="scroll">
+  <table class="data">
+    <thead><tr><th>Bahan</th><th>Berat (g)</th><th>Energi /100g</th><th>Protein /100g</th><th>Lemak /100g</th><th>KH /100g</th><th>Energi</th><th>P</th><th>L</th><th>KH</th><th></th></tr></thead>
+    <tbody id="mn_body"></tbody>
+    <tfoot><tr><th colspan="6">TOTAL</th><th id="mn_te">0</th><th id="mn_tp">0</th><th id="mn_tl">0</th><th id="mn_tk">0</th><th></th></tr></tfoot>
+  </table>
+  </div>
+  <div class="res" id="mn_res"></div>
+</section>
+
+<!-- CAIRAN -->
+<section class="panel" id="cairan">
+  <h2>Kebutuhan Cairan</h2>
+  <p class="desc">Holliday-Segar (anak) dan perkiraan berdasarkan BB &amp; usia (dewasa).</p>
+  <div class="grid">
+    <div><label>Berat badan (kg)</label><input id="ca_bb" type="number" step="0.1"></div>
+    <div><label>Usia (tahun)</label><input id="ca_u" type="number"></div>
+    <div><label>Suhu tubuh (°C) – opsional</label><input id="ca_t" type="number" step="0.1" placeholder="37"></div>
+  </div>
+  <button class="go" onclick="hitungCairan()">Hitung Cairan</button>
+  <div class="res" id="ca_res"></div>
+</section>
+
+<!-- LEMAK -->
+<section class="panel" id="lemak">
+  <h2>Persen Lemak Tubuh &amp; Rasio Pinggang-Pinggul</h2>
+  <p class="desc">Metode US Navy (lingkar tubuh dalam cm), WHR, dan lingkar pinggang (obesitas sentral).</p>
+  <div class="grid">
+    <div><label>Jenis kelamin</label><select id="lm_jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+    <div><label>Tinggi badan (cm)</label><input id="lm_tb" type="number" step="0.1"></div>
+    <div><label>Berat badan (kg) – opsional</label><input id="lm_bb" type="number" step="0.1"></div>
+    <div><label>Lingkar leher (cm)</label><input id="lm_ln" type="number" step="0.1"></div>
+    <div><label>Lingkar pinggang (cm)</label><input id="lm_pg" type="number" step="0.1"></div>
+    <div><label>Lingkar pinggul (cm)</label><input id="lm_pl" type="number" step="0.1"></div>
+  </div>
+  <button class="go" onclick="hitungLemak()">Hitung</button>
+  <div class="res" id="lm_res"></div>
+</section>
+
+<!-- LILA -->
+<section class="panel" id="lila">
+  <h2>LILA &amp; Estimasi Lansia</h2>
+  <h3>1. Persen LILA terhadap standar &amp; KEK</h3>
+  <p class="desc">%LILA = LILA ÷ standar (Jelliffe: pria 29,3 cm; wanita 28,5 cm) × 100. KEK pada WUS/ibu hamil bila LILA &lt; 23,5 cm.</p>
+  <div class="grid">
+    <div><label>Jenis kelamin</label><select id="li_jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+    <div><label>LILA (cm)</label><input id="li_v" type="number" step="0.1"></div>
+  </div>
+  <button class="go" onclick="hitungLILA()">Hitung %LILA</button>
+  <div class="res" id="li_res"></div>
+
+  <h3>2. Estimasi tinggi &amp; berat badan (Chumlea) untuk pasien yang tidak dapat berdiri</h3>
+  <div class="grid">
+    <div><label>Jenis kelamin</label><select id="ch_jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+    <div><label>Usia (tahun)</label><input id="ch_u" type="number"></div>
+    <div><label>Tinggi lutut (cm)</label><input id="ch_tl" type="number" step="0.1"></div>
+    <div><label>LILA (cm)</label><input id="ch_la" type="number" step="0.1"></div>
+  </div>
+  <button class="go" onclick="hitungChumlea()">Estimasi TB &amp; BB</button>
+  <div class="res" id="ch_res"></div>
+</section>
+
+<!-- ZSCORE -->
+<section class="panel" id="zscore">
+  <h2>Z-Score Status Gizi Anak</h2>
+  <p class="desc">Ambil nilai median, −1 SD, dan +1 SD dari tabel standar antropometri anak (Permenkes No. 2 Tahun 2020 / WHO) sesuai usia dan jenis kelamin anak.<br>
+  Z = (nilai − median) ÷ (median − (−1SD)) bila nilai &lt; median; Z = (nilai − median) ÷ (+1SD − median) bila nilai ≥ median.</p>
+  <div class="grid">
+    <div><label>Indeks</label>
+      <select id="z_idx">
+        <option value="bbu">BB/U (berat badan menurut umur)</option>
+        <option value="tbu">TB/U atau PB/U (tinggi menurut umur)</option>
+        <option value="bbtb">BB/TB atau PB (berat menurut tinggi)</option>
+        <option value="imtu">IMT/U</option>
+      </select></div>
+    <div><label>Nilai hasil ukur anak</label><input id="z_v" type="number" step="0.01"></div>
+    <div><label>Median</label><input id="z_m" type="number" step="0.01"></div>
+    <div><label>−1 SD</label><input id="z_a" type="number" step="0.01"></div>
+    <div><label>+1 SD</label><input id="z_b" type="number" step="0.01"></div>
+  </div>
+  <button class="go" onclick="hitungZ()">Hitung Z-Score</button>
+  <div class="res" id="z_res"></div>
+</section>
+
+<!-- HAMIL -->
+<section class="panel" id="hamil">
+  <h2>Ibu Hamil: Kenaikan BB &amp; Tambahan Energi</h2>
+  <p class="desc">Rekomendasi kenaikan BB berdasarkan IMT sebelum hamil (IOM). Tambahan energi mengacu AKG 2019: trimester 1 +180, trimester 2 dan 3 +300 kkal.</p>
+  <div class="grid">
+    <div><label>BB sebelum hamil (kg)</label><input id="hm_b0" type="number" step="0.1"></div>
+    <div><label>Tinggi badan (cm)</label><input id="hm_tb" type="number" step="0.1"></div>
+    <div><label>BB sekarang (kg)</label><input id="hm_b1" type="number" step="0.1"></div>
+    <div><label>Usia kehamilan (minggu)</label><input id="hm_w" type="number" min="1" max="42"></div>
+  </div>
+  <button class="go" onclick="hitungHamil()">Hitung</button>
+  <div class="res" id="hm_res"></div>
+</section>
+
+<!-- KONVERSI -->
+<section class="panel" id="konv">
+  <h2>Konversi &amp; Energi dari Zat Gizi</h2>
+  <h3>1. kkal ↔ kJ</h3>
+  <div class="grid">
+    <div><label>Kilokalori (kkal)</label><input id="kv_kcal" type="number" step="0.1" oninput="konvKcal()"></div>
+    <div><label>Kilojoule (kJ)</label><input id="kv_kj" type="number" step="0.1" oninput="konvKj()"></div>
+  </div>
+  <p class="note">1 kkal = 4,184 kJ</p>
+
+  <h3>2. Energi dari zat gizi (gram)</h3>
+  <div class="grid">
+    <div><label>Karbohidrat (g)</label><input id="kv_k" type="number" step="0.1"></div>
+    <div><label>Protein (g)</label><input id="kv_p" type="number" step="0.1"></div>
+    <div><label>Lemak (g)</label><input id="kv_l" type="number" step="0.1"></div>
+    <div><label>Alkohol (g) – opsional</label><input id="kv_a" type="number" step="0.1"></div>
+  </div>
+  <button class="go" onclick="hitungKonv()">Hitung Energi</button>
+  <div class="res" id="kv_res"></div>
+  <p class="note">Faktor Atwater: KH 4, protein 4, lemak 9, alkohol 7 kkal/g.</p>
+</section>
+
+<footer>Hasil kalkulator bersifat estimasi untuk edukasi dan bukan pengganti konsultasi dengan ahli gizi / dokter.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const n=id=>parseFloat($(id).value);
+const bad=(...a)=>a.some(x=>isNaN(x)||x<=0);
+const f=(x,d=1)=>Number(x).toFixed(d).replace('.',',');
+function show(id,html,type){const e=$(id);e.className='res show '+(type||'');e.innerHTML=html;}
+const err=(id,m)=>show(id,m||'⚠️ Lengkapi semua isian dengan angka yang valid.','warn');
+const kv=rows=>'<table class="kv">'+rows.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')+'</table>';
+
+/* Tabs */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');$(b.dataset.p).classList.add('active');
+}));
+
+/* 1. IMT */
+function hitungIMT(){
+  const bb=n('imt_bb'),tb=n('imt_tb');if(bad(bb,tb))return err('imt_res');
+  const m=tb/100,imt=bb/(m*m);
+  const kem=imt<17?'Sangat kurus':imt<18.5?'Kurus':imt<=25?'Normal':imt<=27?'Gemuk (kelebihan BB ringan)':'Obesitas';
+  const who=imt<18.5?'Berat badan kurang':imt<25?'Normal':imt<30?'Overweight (pra-obes)':imt<35?'Obesitas I':imt<40?'Obesitas II':'Obesitas III';
+  const lo=18.5*m*m,hi=25*m*m;
+  show('imt_res',`<p>IMT: <span class="badge">${f(imt)}</span></p>`+kv([
+    ['Kategori Kemenkes RI',kem],['Kategori WHO',who],
+    ['Rentang BB normal (IMT 18,5–25)',`${f(lo)} – ${f(hi)} kg`],
+    ['Selisih terhadap rentang normal',bb<lo?`kurang ${f(lo-bb)} kg`:bb>hi?`lebih ${f(bb-hi)} kg`:'dalam rentang normal']
+  ])+'<p class="note">Kemenkes: &lt;17 sangat kurus; 17–18,4 kurus; 18,5–25 normal; 25,1–27 gemuk; &gt;27 obesitas.</p>');
+}
+
+/* 2. BBI */
+function hitungBBI(){
+  const jk=$('bbi_jk').value,tb=n('bbi_tb'),bb=n('bbi_bb');if(bad(tb))return err('bbi_res');
+  const kecil=(jk==='L'&&tb<160)||(jk==='P'&&tb<150);
+  const bbi=kecil?tb-100:(tb-100)*0.9;
+  const m=tb/100;
+  let rows=[['BBI (Broca modifikasi)',`${f(bbi)} kg`],['Rentang BB sehat (IMT 18,5–24,9)',`${f(18.5*m*m)} – ${f(24.9*m*m)} kg`]];
+  if(!bad(bb)){
+    const p=bb/bbi*100;
+    const st=p<90?'Kurus':p<=110?'Normal':p<=120?'Gemuk':'Obesitas';
+    rows.push(['% BBI (BB aktual ÷ BBI × 100)',`${f(p)} %`],['Status',st]);
+  }
+  show('bbi_res',kv(rows)+'<p class="note">Status %BBI: &lt;90% kurus; 90–110% normal; 110–120% gemuk; &gt;120% obesitas.</p>');
+}
+
+/* 3. Energi */
+function hitungEnergi(){
+  const jk=$('en_jk').value,u=n('en_u'),bb=n('en_bb'),tb=n('en_tb'),af=+$('en_af').value,sf=+$('en_sf').value,d=+$('en_goal').value;
+  if(bad(u,bb,tb))return err('en_res');
+  const mif=10*bb+6.25*tb-5*u+(jk==='L'?5:-161);
+  const hb=jk==='L'?66.5+13.75*bb+5.003*tb-6.755*u:655.1+9.563*bb+1.85*tb-4.676*u;
+  const tdee=mif*af*sf,tdeeHB=hb*af*sf,target=tdee+d;
+  const min=jk==='L'?1500:1200;
+  show('en_res',kv([
+    ['BMR Mifflin-St Jeor',`${f(mif,0)} kkal`],['BMR Harris-Benedict',`${f(hb,0)} kkal`],
+    ['Kebutuhan total (Mifflin × AF × FS)',`${f(tdee,0)} kkal`],['Kebutuhan total (Harris-Benedict × AF × FS)',`${f(tdeeHB,0)} kkal`],
+    ['<b>Target energi harian</b>',`<span class="badge">${f(target,0)} kkal</span>`],
+    ['Perkiraan serat (14 g / 1000 kkal)',`${f(target/1000*14)} g`],
+    ['Protein 10–20% energi',`${f(target*0.10/4,0)} – ${f(target*0.20/4,0)} g`],
+    ['Protein 0,8 g/kg BB',`${f(bb*0.8)} g`]
+  ])+(target<min?`<p class="note" style="color:#b26a00">⚠️ Target di bawah batas aman umum (${min} kkal). Konsultasikan dengan ahli gizi.</p>`:'')
+  +'<p class="note">Energi 7.700 kkal ≈ 1 kg lemak tubuh. Salin target energi ke tab Makronutrien untuk pembagian lebih lanjut.</p>');
+  $('mk_e').value=Math.round(target);
+}
+
+/* 4. Makro & waktu makan */
+function setMk(a,b,c){$('mk_k').value=a;$('mk_p').value=b;$('mk_l').value=c;}
+function hitungMakro(){
+  const e=n('mk_e'),k=n('mk_k'),p=n('mk_p'),l=n('mk_l');if(bad(e)||isNaN(k)||isNaN(p)||isNaN(l))return err('mk_res');
+  const s=k+p+l;if(Math.abs(s-100)>0.01)return err('mk_res',`⚠️ Total persentase harus 100% (saat ini ${f(s)}%).`);
+  show('mk_res',`<table class="data"><tr><th>Zat gizi</th><th>%</th><th>kkal</th><th>Gram</th></tr>
+  <tr><td>Karbohidrat</td><td>${k}</td><td>${f(e*k/100,0)}</td><td><b>${f(e*k/100/4)}</b></td></tr>
+  <tr><td>Protein</td><td>${p}</td><td>${f(e*p/100,0)}</td><td><b>${f(e*p/100/4)}</b></td></tr>
+  <tr><td>Lemak</td><td>${l}</td><td>${f(e*l/100,0)}</td><td><b>${f(e*l/100/9)}</b></td></tr></table>`);
+}
+function hitungWM(){
+  const e=n('mk_e');if(bad(e))return err('wm_res','⚠️ Isi kebutuhan energi di bagian atas terlebih dahulu.');
+  const names=['Sarapan','Selingan pagi','Makan siang','Selingan sore','Makan malam','Selingan malam'];
+  let s=0,rows='';
+  for(let i=1;i<=6;i++){const p=n('wm_'+i)||0;s+=p;rows+=`<tr><td>${names[i-1]}</td><td>${p}%</td><td><b>${f(e*p/100,0)}</b> kkal</td></tr>`;}
+  if(Math.abs(s-100)>0.01)return err('wm_res',`⚠️ Total persentase harus 100% (saat ini ${f(s)}%).`);
+  show('wm_res',`<table class="data"><tr><th>Waktu</th><th>%</th><th>Energi</th></tr>${rows}</table>`);
+}
+
+/* 5. Menu */
+const foods=[
+  ['Nasi putih',175,2.1,0.1,40.9],['Roti tawar',248,8,1.2,50],['Telur ayam',154,12.4,10.8,0.7],
+  ['Dada ayam tanpa kulit (matang)',165,31,3.6,0],['Tempe',201,20.8,8.8,13.5],['Tahu',80,10.9,4.7,0.8],
+  ['Bayam',36,3.5,0.5,6.5],['Pisang ambon',99,1.2,0.2,25.8],['Susu sapi segar',61,3.2,3.5,4.3],['Minyak goreng',884,0,100,0]
+];
+(function(){const s=$('mn_preset');foods.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x[0];s.appendChild(o);});})();
+function addRow(d){
+  d=d||['',100,0,0,0,0];
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input value="${d[0]}" style="min-width:110px"></td>
+  <td><input type="number" value="${d[1]}" oninput="hitungMenu()" style="width:70px"></td>
+  <td><input type="number" value="${d[2]}" oninput="hitungMenu()" style="width:70px"></td>
+  <td><input type="number" value="${d[3]}" oninput="hitungMenu()" style="width:70px"></td>
+  <td><input type="number" value="${d[4]}" oninput="hitungMenu()" style="width:70px"></td>
+  <td><input type="number" value="${d[5]}" oninput="hitungMenu()" style="width:70px"></td>
+  <td class="r0">0</td><td class="r1">0</td><td class="r2">0</td><td class="r3">0</td>
+  <td><button class="sec" style="margin:0" onclick="this.closest('tr').remove();hitungMenu()">✕</button></td>`;
+  $('mn_body').appendChild(tr);hitungMenu();
+}
+function addPreset(){
+  const i=$('mn_preset').value;if(i==='')return;const x=foods[i];
+  addRow([x[0],100,x[1],x[2],x[3],x[4]]);$('mn_preset').value='';
+}
+function hitungMenu(){
+  let te=0,tp=0,tl=0,tk=0;
+  document.querySelectorAll('#mn_body tr').forEach(tr=>{
+    const i=tr.querySelectorAll('input');
+    const g=parseFloat(i[1].value)||0,fct=g/100;
+    const e=(parseFloat(i[2].value)||0)*fct,p=(parseFloat(i[3].value)||0)*fct,l=(parseFloat(i[4].value)||0)*fct,k=(parseFloat(i[5].value)||0)*fct;
+    tr.querySelector('.r0').textContent=f(e,0);tr.querySelector('.r1').textContent=f(p);tr.querySelector('.r2').textContent=f(l);tr.querySelector('.r3').textContent=f(k);
+    te+=e;tp+=p;tl+=l;tk+=k;
+  });
+  $('mn_te').textContent=f(te,0);$('mn_tp').textContent=f(tp);$('mn_tl').textContent=f(tl);$('mn_tk').textContent=f(tk);
+  const hit=tp*4+tl*9+tk*4,tg=n('mn_target');
+  if(te<=0){$('mn_res').className='res';return;}
+  let rows=[['Energi dari makronutrien',`${f(hit,0)} kkal`],
+    ['% Energi dari karbohidrat',`${f(tk*4/hit*100)} %`],['% Energi dari protein',`${f(tp*4/hit*100)} %`],['% Energi dari lemak',`${f(tl*9/hit*100)} %`]];
+  if(!isNaN(tg)&&tg>0)rows.push(['Pencapaian terhadap target',`${f(te/tg*100)} % (${te<tg?'kurang '+f(tg-te,0):'lebih '+f(te-tg,0)} kkal)`]);
+  show('mn_res',kv(rows));
+}
+addRow(['Nasi putih',150,175,2.1,0.1,40.9]);
+
+/* 6. Cairan */
+function hitungCairan(){
+  const bb=n('ca_bb'),u=n('ca_u'),t=n('ca_t');if(bad(bb,u))return err('ca_res');
+  const hs=bb<=10?bb*100:bb<=20?1000+(bb-10)*50:1500+(bb-20)*20;
+  const mlkg=u<=30?40:u<=55?35:u<=65?30:25;
+  const dw=bb*mlkg;
+  const dem=(!isNaN(t)&&t>37)?(t-37)*0.12:0;
+  let rows=[['Holliday-Segar (anak)',`${f(hs,0)} ml/hari`],[`Dewasa berdasarkan usia (${mlkg} ml/kg)`,`${f(dw,0)} ml/hari`]];
+  if(dem>0)rows.push([`Tambahan demam (+12% per °C di atas 37)`,`+${f(Math.max(u<=17?hs:dw)*dem,0)} ml/hari`]);
+  show('ca_res',kv(rows)+`<p class="note">Gunakan Holliday-Segar untuk anak; gunakan rumus dewasa untuk usia ≥ 18 tahun. Kebutuhan pasien dengan penyakit ginjal/jantung harus ditentukan klinisi.</p>`);
+}
+
+/* 7. Lemak tubuh */
+function hitungLemak(){
+  const jk=$('lm_jk').value,tb=n('lm_tb'),bb=n('lm_bb'),ln=n('lm_ln'),pg=n('lm_pg'),pl=n('lm_pl');
+  if(bad(tb,ln,pg))return err('lm_res','⚠️ Isi minimal tinggi, lingkar leher, dan lingkar pinggang.');
+  let rows=[],bf=null;
+  if(jk==='L'){if(pg-ln>0)bf=495/(1.0324-0.19077*Math.log10(pg-ln)+0.15456*Math.log10(tb))-450;}
+  else{if(!bad(pl)&&pg+pl-ln>0)bf=495/(1.29579-0.35004*Math.log10(pg+pl-ln)+0.221*Math.log10(tb))-450;}
+  if(bf!==null){
+    const c=jk==='L'?(bf<6?'Esensial':bf<14?'Atlet':bf<18?'Bugar':bf<25?'Rata-rata':'Obesitas'):(bf<14?'Esensial':bf<21?'Atlet':bf<25?'Bugar':bf<32?'Rata-rata':'Obesitas');
+    rows.push(['Persen lemak tubuh (US Navy)',`${f(bf)} %`],['Kategori (ACE)',c]);
+    if(!bad(bb))rows.push(['Massa lemak',`${f(bb*bf/100)} kg`],['Massa bebas lemak',`${f(bb-bb*bf/100)} kg`]);
+  }else if(jk==='P')rows.push(['Persen lemak tubuh','Isi lingkar pinggul untuk perempuan']);
+  const sentral=jk==='L'?pg>90:pg>80;
+  rows.push(['Lingkar pinggang',`${f(pg)} cm – ${sentral?'obesitas sentral':'normal'}`]);
+  if(!bad(pl)){const w=pg/pl;const r=jk==='L'?w>0.90:w>0.85;rows.push(['WHR (pinggang ÷ pinggul)',`${f(w,2)} – ${r?'risiko meningkat':'normal'}`]);}
+  show('lm_res',kv(rows)+'<p class="note">Batas obesitas sentral (Asia-Pasifik): pria &gt; 90 cm, wanita &gt; 80 cm. WHR berisiko: pria &gt; 0,90, wanita &gt; 0,85.</p>');
+}
+
+/* 8. LILA & Chumlea */
+function hitungLILA(){
+  const jk=$('li_jk').value,v=n('li_v');if(bad(v))return err('li_res');
+  const std=jk==='L'?29.3:28.5,p=v/std*100;
+  const st=p>85?'Gizi baik':p>=70?'Gizi kurang':'Gizi buruk';
+  show('li_res',kv([['%LILA',`${f(p)} %`],['Status (Jelliffe)',st],['Risiko KEK (batas 23,5 cm, WUS/bumil)',v<23.5?'Ya, berisiko KEK':'Tidak']])+'<p class="note">%LILA: &gt;85% baik; 70–85% kurang; &lt;70% buruk.</p>');
+}
+function hitungChumlea(){
+  const jk=$('ch_jk').value,u=n('ch_u'),tl=n('ch_tl'),la=n('ch_la');if(bad(u,tl,la))return err('ch_res');
+  const tb=jk==='L'?64.19-0.04*u+2.02*tl:84.88-0.24*u+1.83*tl;
+  const bb=jk==='L'?tl*1.09+la*3.14-83.72:tl*1.5+la*2.7-63.98;
+  const imt=bb/Math.pow(tb/100,2);
+  show('ch_res',kv([['Estimasi tinggi badan',`${f(tb)} cm`],['Estimasi berat badan',`${f(bb)} kg`],['Estimasi IMT',f(imt)]]));
+}
+
+/* 9. Z-score */
+function hitungZ(){
+  const idx=$('z_idx').value,v=n('z_v'),m=n('z_m'),a=n('z_a'),b=n('z_b');
+  if([v,m,a,b].some(isNaN))return err('z_res');
+  const z=v<m?(v-m)/(m-a):(v-m)/(b-m);
+  if(!isFinite(z))return err('z_res','⚠️ Nilai median/SD tidak valid.');
+  let k;
+  if(idx==='bbu')k=z<-3?'Berat badan sangat kurang':z<-2?'Berat badan kurang':z<=1?'Berat badan normal':'Risiko berat badan lebih';
+  else if(idx==='tbu')k=z<-3?'Sangat pendek':z<-2?'Pendek':z<=3?'Normal':'Tinggi';
+  else k=z<-3?'Gizi buruk':z<-2?'Gizi kurang':z<=1?'Gizi baik':z<=2?'Berisiko gizi lebih':z<=3?'Gizi lebih':'Obesitas';
+  show('z_res',kv([['Z-score',`<span class="badge">${f(z,2)}</span>`],['Status gizi (Kemenkes 2020)',k]]));
+}
+
+/* 10. Hamil */
+function hitungHamil(){
+  const b0=n('hm_b0'),tb=n('hm_tb'),b1=n('hm_b1'),w=n('hm_w');if(bad(b0,tb,b1,w)||w>42)return err('hm_res');
+  const imt=b0/Math.pow(tb/100,2);
+  let c,lo,hi,rate;
+  if(imt<18.5){c='Kurus';lo=12.5;hi=18;rate=0.51;}
+  else if(imt<25){c='Normal';lo=11.5;hi=16;rate=0.42;}
+  else if(imt<30){c='Overweight';lo=7;hi=11.5;rate=0.28;}
+  else{c='Obesitas';lo=5;hi=9;rate=0.22;}
+  const tri=w<=13?1:w<=27?2:3,add=tri===1?180:300;
+  const gain=b1-b0;
+  const est=w<=13?1:1+rate*(w-13);
+  const st=gain<est-1?'Kenaikan kurang dari perkiraan':gain>est+1?'Kenaikan melebihi perkiraan':'Sesuai perkiraan';
+  show('hm_res',kv([
+    ['IMT sebelum hamil',`${f(imt)} (${c})`],['Rekomendasi total kenaikan BB',`${f(lo)} – ${f(hi)} kg`],
+    ['Laju kenaikan trimester 2–3',`± ${f(rate,2)} kg/minggu`],['Trimester saat ini',`Trimester ${tri}`],
+    ['Kenaikan BB saat ini',`${f(gain)} kg`],['Perkiraan kenaikan di usia ini',`± ${f(est)} kg (toleransi ±1 kg)`],['Penilaian',st],
+    ['Tambahan energi harian',`+${add} kkal`]
+  ])+'<p class="note">Estimasi sederhana untuk kehamilan tunggal; pantau lewat pemeriksaan kehamilan (ANC).</p>');
+}
+
+/* 11. Konversi */
+function konvKcal(){const v=n('kv_kcal');$('kv_kj').value=isNaN(v)?'':(v*4.184).toFixed(1);}
+function konvKj(){const v=n('kv_kj');$('kv_kcal').value=isNaN(v)?'':(v/4.184).toFixed(1);}
+function hitungKonv(){
+  const k=n('kv_k')||0,p=n('kv_p')||0,l=n('kv_l')||0,a=n('kv_a')||0;
+  const ek=k*4,ep=p*4,el=l*9,ea=a*7,t=ek+ep+el+ea;
+  if(t<=0)return err('kv_res');
+  const pc=x=>`${f(x/t*100)} %`;
+  show('kv_res',kv([['Energi karbohidrat',`${f(ek,0)} kkal (${pc(ek)})`],['Energi protein',`${f(ep,0)} kkal (${pc(ep)})`],['Energi lemak',`${f(el,0)} kkal (${pc(el)})`]].concat(a>0?[['Energi alkohol',`${f(ea,0)} kkal (${pc(ea)})`]]:[]).concat([['<b>Total energi</b>',`<span class="badge">${f(t,0)} kkal</span> = ${f(t*4.184,0)} kJ`]])));
+}
+</script>
+</body>
+</html>
